@@ -18,32 +18,24 @@ From the project root:
 npm run build
 ```
 
-## Files to upload
+## Hostinger deployment
 
-Upload the contents of `dist/tv-status/` to the TV status subdomain document
-root:
-
-- `index.php`
-- `status.php`
-- `assets/tv-display.css`
-- `assets/tv-display.js`
-- `.htaccess`
+Run `npm run deploy:hostinger` from the project root. The package puts
+`tv-status/` beside the main application's `php/` folder.
 
 ## Database Config
 
-Use one of these options:
-
-1. Copy `.env.example` to `.env` and update the database values.
-2. Copy `config.example.php` to `config.php` and update the database values.
-
-The page reads the database directly from `status.php`, so it does not require the React build or the main PHP router.
+TV Status uses the main app's existing `public_html/set/.env` on Hostinger and
+the repository-root `.env` locally. It reads the shared `DB_*` settings by
+default. Any `TV_DB_*`, `TV_TIMEZONE`, or `TV_REFRESH_SECONDS` settings belong
+in that same file.
 
 ## Subdomain Setup
 
 Point the subdomain document root to this folder:
 
 ```text
-dist/tv-status
+public_html/set/tv-status
 ```
 
 Then open:

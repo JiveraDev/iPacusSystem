@@ -143,11 +143,16 @@ function gitOutput(args, cwd, allowFailure = false) {
     }
 }
 
+function isPrivateConfiguration(path) {
+    return /^(?:tv-status\/)?\.env(?:\..*)?$/i.test(path) || /^tv-status\/config\.php$/i.test(path)
+}
+
 function copyDirectoryContents(source, destination) {
     for (const entry of readdirSync(source, { withFileTypes: true })) {
         cpSync(join(source, entry.name), join(destination, entry.name), {
             recursive: true,
             force: true,
+            filter: path => !isPrivateConfiguration(relative(source, path).replaceAll(sep, '/')),
         })
     }
 }
@@ -278,12 +283,9 @@ function verifyProtectedDeploymentPaths(worktreePath) {
         fail('Refusing to deploy because public/ would be tracked by Git.')
     }
 
-    const trackedEnvironmentFile = gitOutput(
-        ['ls-files', '--', '.env'],
-        worktreePath,
-    ).stdout
-    if (trackedEnvironmentFile) {
-        fail('Refusing to deploy because .env would be tracked by Git.')
+    const trackedFiles = gitOutput(['ls-files', '-z'], worktreePath).stdout.split('\0')
+    if (trackedFiles.some(isPrivateConfiguration)) {
+        fail('Refusing to deploy because private configuration would be tracked by Git.')
     }
 
     const trackedScripts = gitOutput(

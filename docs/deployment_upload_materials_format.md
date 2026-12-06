@@ -271,15 +271,13 @@ php /home/YOUR_HOSTINGER_USER/domains/api.ipawcus.com/public_html/mail_queue_wor
 
 ## 10. Standalone TV Status Subdomain
 
-Use this only if you want a separate status display without the React build.
-
-Target:
+Point the TV subdomain's document root to the TV folder in the main Hostinger deployment:
 
 ```text
-domains/status.ipawcus.com/public_html/
+domains/ipawcus.com/public_html/set/tv-status/
 ```
 
-Upload the contents of:
+The Hostinger updater includes the contents of:
 
 ```text
 dist/tv-status/
@@ -288,7 +286,7 @@ dist/tv-status/
 Expected files:
 
 ```text
-public_html/
+tv-status/
   index.php
   status.php
   .htaccess
@@ -298,19 +296,7 @@ public_html/
     tv-display.js
 ```
 
-Create either:
-
-```text
-public_html/.env
-```
-
-or:
-
-```text
-public_html/config.php
-```
-
-Use placeholders from `dist/tv-status/.env.example` or `dist/tv-status/config.example.php`, then set production database values on the server.
+Keep the main application's existing `public_html/set/.env`. TV Status shares it with the PHP API.
 
 Validation URLs:
 

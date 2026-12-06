@@ -32,9 +32,9 @@ GEMINI.md
 /env
 /tmp/
 
-# TV status deployment secrets; keep the committed example template.
+# Legacy local TV configuration
 /public/tv-status/.env*
-!/public/tv-status/.env.example
+/public/tv-status/config.php
 /Jitsi/.jitsi-meet-cfg/
 /Jitsi/.jitsi-meet-cfg-stable-*/
     #*.sql

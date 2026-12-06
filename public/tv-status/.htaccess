@@ -1,7 +1,7 @@
 DirectoryIndex index.php
 Options -Indexes
 
-<FilesMatch "^(\.env|config\.php|config\.example\.php|README\.md)$">
+<FilesMatch "^(?i:\.env(?:\..*)?|config\.php|config\.example\.php|README\.md)$">
     Require all denied
 </FilesMatch>
 

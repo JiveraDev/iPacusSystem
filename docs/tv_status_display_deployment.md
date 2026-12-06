@@ -26,7 +26,7 @@ Use the standalone folder when the hosting panel lets you point `status.ipawcus.
 - Standalone API: `public/tv-status/status.php`
 - Standalone styles: `public/tv-status/assets/tv-display.css`
 - Standalone script: `public/tv-status/assets/tv-display.js`
-- Standalone config templates: `public/tv-status/.env.example` and `public/tv-status/config.example.php`
+- Shared PHP configuration loader: `php/config.php`
 - Standalone Apache defaults: `public/tv-status/.htaccess`
 - Frontend page: `src/components/StatusDisplay/TVStatusDisplay.jsx`
 - Frontend API service: `src/services/statusDisplayService.js`
@@ -46,17 +46,17 @@ The endpoint does not expose owner names, contact numbers, complaints, or diagno
 
 ## Standalone Subdomain Setup
 
-For `status.ipawcus.com`, point the subdomain document root to:
+For `status.ipawcus.com`, point the subdomain document root to the TV directory in the main Hostinger deployment:
 
 ```text
-dist/tv-status
+public_html/set/tv-status
 ```
 
 Recommended setup:
 
 1. DNS: create `status.ipawcus.com`.
-2. Hosting document root: point the subdomain to `Subdomain_folder`.
-3. Copy `.env.example` to `.env` or `config.example.php` to `config.php`, then update the database credentials.
+2. Deploy from the project root with `npm run deploy:hostinger`.
+3. Keep the existing production configuration in `public_html/set/.env`. TV Status uses the same `DB_*` settings as the PHP API. If it previously used TV-specific database credentials, move the required values into the shared file under the corresponding `TV_DB_*` names. Any `TV_TIMEZONE` or `TV_REFRESH_SECONDS` values also belong in the shared file.
 4. Open `https://status.ipawcus.com/status.php` and confirm it returns JSON with `"success":true`.
 5. Open `https://status.ipawcus.com/` on the TV browser.
 
@@ -64,9 +64,8 @@ The standalone page fetches `status.php` from the same folder, so it does not ne
 
 Security notes:
 
-- Keep `.env` or `config.php` outside version control and use a database account with read-only access to the tables required by `status.php`.
-- Do not place production credentials in `.env.example` or `config.example.php`.
-- Restrict direct access to configuration files through the web server.
+- Keep the shared `.env` outside version control and keep the main application's Apache rules in place to block direct HTTP access.
+- Use the optional `TV_DB_USER` and `TV_DB_PASSWORD` settings in the shared file if the display has a dedicated read-only database account.
 - The standalone endpoint reads the database directly, so it does not inherit authorization, CORS, or availability behavior from the main PHP router.
 
 ## React Subdomain Setup

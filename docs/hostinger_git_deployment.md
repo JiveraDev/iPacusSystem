@@ -120,7 +120,7 @@ The deployment script no longer supports including runtime media in Git. Keep re
 
 October 13 terminal verification: the production build succeeded, and `npm.cmd run deploy:hostinger:preview -- --skip-build` completed with exit code 0 after temporary-worktree permission was allowed. It staged the package, verified exclusions and executable worker configuration, and cleaned up. No fetch, commit, push or live Hostinger deployment occurred. PowerShell may display stderr npm notices as `NativeCommandError` when redirecting logs; direct execution confirmed success. Use `npm.cmd` if execution policy blocks `npm.ps1`.
 
-The updater does not copy or commit `.env`. Keep the production `.env` on Hostinger and edit it manually only when a production configuration value changes. Normal code deployments do not require a File Manager update.
+Keep the production `.env` at `public_html/set/.env` on Hostinger. The PHP API and `public_html/set/tv-status/status.php` share this file. The updater excludes `.env` from the deployment commit and discards any old TV-local `.env` or `config.php` from the build package. Edit the shared file only when a production configuration value changes.
 
 ### `.htaccess`
 

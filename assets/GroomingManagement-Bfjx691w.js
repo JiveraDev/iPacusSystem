@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-CXcWFDqm.js";import{t}from"./GroomingWorkspace-C-x4Nldc.js";var n=e();function r(){return(0,n.jsx)(t,{})}export{r as default};

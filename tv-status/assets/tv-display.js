@@ -19,8 +19,6 @@
     const elements = {
         clockTime: document.getElementById('clockTime'),
         clockDate: document.getElementById('clockDate'),
-        branchName: document.getElementById('branchName'),
-        branchAddress: document.getElementById('branchAddress'),
         branchSelect: document.getElementById('branchSelect'),
         errorBanner: document.getElementById('errorBanner'),
         errorMessage: document.getElementById('errorMessage'),
@@ -228,8 +226,6 @@
 
         currentBranch = normalizeBranchCode(text(visibleSelectedBranch && visibleSelectedBranch.code, selectedCode));
         elements.branchSelect.value = currentBranch;
-        elements.branchName.textContent = text(visibleSelectedBranch && visibleSelectedBranch.name, 'VFC Pharmacy / Main Clinic');
-        elements.branchAddress.textContent = text(visibleSelectedBranch && visibleSelectedBranch.address, 'Vetfocus Animal Care Clinic');
     }
 
     function renderStatus(data) {

@@ -11,8 +11,8 @@ header('Pragma: no-cache');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
-    <link rel="stylesheet" href="assets/tv-display.css?v=20261003">
-    <script defer src="assets/tv-display.js?v=20261003"></script>
+    <link rel="stylesheet" href="assets/tv-display.css?v=20261207">
+    <script defer src="assets/tv-display.js?v=20261207"></script>
 </head>
 <body>
     <div class="tv-shell">
@@ -40,20 +40,6 @@ header('Pragma: no-cache');
         </header>
 
         <main class="tv-main">
-            <section class="location-bar" aria-label="Selected clinic location">
-                <div class="location-copy">
-                    <span class="location-icon" aria-hidden="true">&#9679;</span>
-                    <div>
-                        <strong id="branchName">VFC Pharmacy / Main Clinic</strong>
-                        <span id="branchAddress">Vetfocus Animal Care Clinic</span>
-                    </div>
-                </div>
-                <div class="connection-state">
-                    <span aria-hidden="true"></span>
-                    Live &middot; automatic refresh
-                </div>
-            </section>
-
             <div id="errorBanner" class="error-banner" hidden>
                 <strong>Live update interrupted.</strong>
                 <span id="errorMessage">Existing status remains visible while reconnecting.</span>

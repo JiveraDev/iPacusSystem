@@ -84,7 +84,6 @@ body {
 }
 
 .brand-eyebrow span,
-.connection-state > span,
 .footer-guidance > span {
     position: relative;
     width: 9px;
@@ -195,76 +194,6 @@ body {
     padding: 14px clamp(14px, 1.5vw, 26px);
 }
 
-.location-bar {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 48px;
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    background: var(--panel);
-    padding: 7px 13px;
-    box-shadow: var(--shadow);
-}
-
-.location-copy {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 10px;
-}
-
-.location-icon {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 10px;
-    background: var(--blue-soft);
-    color: var(--blue);
-    font-size: 10px;
-}
-
-.location-copy div {
-    min-width: 0;
-}
-
-.location-copy strong,
-.location-copy span {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.location-copy strong {
-    font-size: 13px;
-    font-weight: 900;
-}
-
-.location-copy div > span {
-    margin-top: 2px;
-    color: var(--quiet);
-    font-size: 9px;
-    font-weight: 700;
-}
-
-.connection-state {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 8px;
-    color: var(--green);
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.connection-state > span::after,
 .brand-eyebrow span::after {
     position: absolute;
     inset: -4px;
@@ -901,7 +830,6 @@ body {
     }
 
     .brand-clinic,
-    .location-bar,
     .summary-card small {
         display: none;
     }

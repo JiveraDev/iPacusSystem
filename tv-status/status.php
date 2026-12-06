@@ -5,96 +5,25 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
-function tv_env_set(string $name, string $value): void
+function tv_load_config(): void
 {
-    putenv($name . '=' . $value);
-    $_ENV[$name] = $value;
-    $_SERVER[$name] = $value;
+    // Hostinger puts tv-status beside php/. In source and dist/ it is one level deeper.
+    foreach ([dirname(__DIR__), dirname(__DIR__, 2)] as $appRoot) {
+        $configPath = $appRoot . '/php/config.php';
+        if (is_file($configPath)) {
+            require_once $configPath;
+            return;
+        }
+    }
+
+    throw new RuntimeException('The shared application configuration is unavailable.');
 }
 
-function tv_env_value(string $value): string
+function tv_config_value(string $envName, string $fallback): string
 {
-    $value = trim($value);
-
-    if ($value === '') {
-        return '';
-    }
-
-    $quote = $value[0];
-    if (($quote === '"' || $quote === "'") && substr($value, -1) === $quote) {
-        $value = substr($value, 1, -1);
-
-        if ($quote === '"') {
-            $value = strtr($value, [
-                '\\n' => "\n",
-                '\\r' => "\r",
-                '\\t' => "\t",
-                '\\"' => '"',
-                '\\\\' => '\\',
-            ]);
-        }
-
-        return $value;
-    }
-
-    return trim((string)preg_replace('/\s+#.*$/', '', $value));
-}
-
-function tv_load_env(string $path, bool $overrideExisting = false): void
-{
-    if (!is_readable($path)) {
-        return;
-    }
-
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        $line = trim((string)$line);
-        $line = preg_replace('/^\xEF\xBB\xBF/', '', $line);
-
-        if ($line === '' || strpos(ltrim($line), '#') === 0) {
-            continue;
-        }
-
-        if (strpos($line, 'export ') === 0) {
-            $line = trim(substr($line, 7));
-        }
-
-        if (strpos($line, '=') === false) {
-            continue;
-        }
-
-        [$name, $value] = explode('=', $line, 2);
-        $name = trim($name);
-
-        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name)) {
-            continue;
-        }
-
-        if (!$overrideExisting && getenv($name) !== false) {
-            continue;
-        }
-
-        tv_env_set($name, tv_env_value($value));
-    }
-}
-
-tv_load_env(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.env', false);
-tv_load_env(__DIR__ . DIRECTORY_SEPARATOR . '.env', true);
-
-$localConfig = __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
-if (is_file($localConfig)) {
-    require $localConfig;
-}
-
-function tv_config_value(string $constantName, string $envName, ?string $fallback = null): ?string
-{
-    if (defined($constantName)) {
-        return (string)constant($constantName);
-    }
-
     $value = getenv($envName);
-    if ($value !== false && trim((string)$value) !== '') {
-        return (string)$value;
+    if ($value !== false && trim($value) !== '') {
+        return $value;
     }
 
     return $fallback;
@@ -102,15 +31,15 @@ function tv_config_value(string $constantName, string $envName, ?string $fallbac
 
 function tv_database(): PDO
 {
-    $host = tv_config_value('TV_DB_HOST', 'TV_DB_HOST', tv_config_value('DB_HOST', 'DB_HOST', 'localhost'));
-    $port = tv_config_value('TV_DB_PORT', 'TV_DB_PORT', tv_config_value('DB_PORT', 'DB_PORT', '3306'));
-    $db = tv_config_value('TV_DB_NAME', 'TV_DB_NAME', tv_config_value('DB_NAME', 'DB_NAME', ''));
-    $user = tv_config_value('TV_DB_USER', 'TV_DB_USER', tv_config_value('DB_USER', 'DB_USER', ''));
-    $pass = tv_config_value('TV_DB_PASSWORD', 'TV_DB_PASSWORD', tv_config_value('DB_PASSWORD', 'DB_PASSWORD', ''));
-    $timeout = (int)tv_config_value('TV_DB_TIMEOUT', 'TV_DB_TIMEOUT', tv_config_value('DB_TIMEOUT', 'DB_TIMEOUT', '5'));
+    $host = tv_config_value('TV_DB_HOST', tv_config_value('DB_HOST', 'localhost'));
+    $port = tv_config_value('TV_DB_PORT', tv_config_value('DB_PORT', '3306'));
+    $db = tv_config_value('TV_DB_NAME', tv_config_value('DB_NAME', ''));
+    $user = tv_config_value('TV_DB_USER', tv_config_value('DB_USER', ''));
+    $pass = tv_config_value('TV_DB_PASSWORD', tv_config_value('DB_PASSWORD', ''));
+    $timeout = (int)tv_config_value('TV_DB_TIMEOUT', tv_config_value('DB_TIMEOUT', '5'));
 
     if ($db === '' || $user === '') {
-        throw new RuntimeException('TV display database config is missing. Set DB_NAME and DB_USER in .env or create config.php.');
+        throw new RuntimeException('TV display database settings are missing from the main application configuration.');
     }
 
     if ($timeout < 1) {
@@ -638,7 +567,8 @@ function tv_summary(array $sections): array
 }
 
 try {
-    $timezone = tv_config_value('TV_TIMEZONE', 'TV_TIMEZONE', 'Asia/Manila') ?: 'Asia/Manila';
+    tv_load_config();
+    $timezone = tv_config_value('TV_TIMEZONE', 'Asia/Manila') ?: 'Asia/Manila';
     date_default_timezone_set($timezone);
 
     $pdo = tv_database();
@@ -668,7 +598,7 @@ try {
     echo json_encode([
         'success' => true,
         'generatedAt' => date(DATE_ATOM),
-        'refreshSeconds' => (int)tv_config_value('TV_REFRESH_SECONDS', 'TV_REFRESH_SECONDS', '8'),
+        'refreshSeconds' => (int)tv_config_value('TV_REFRESH_SECONDS', '8'),
         'branch' => [
             'id' => $branchId,
             'code' => $branch['branch_code'],
